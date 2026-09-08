@@ -33,14 +33,14 @@ export default async function projectRouter(state) {
         };
     } catch (error) {
         console.error(
-            "[project-router Execution failed]",
+            `[PROJECT ROUTER] Failed to resolve project for channel ${state.channelId}. Routing to Normal Agent Node.`,
             error
         );
 
         return {
+            executionAgent: "normal-agent",
             prevNode: "project-router",
-            nextNode: END,
-            errorDuringExecution: true,
+            nextNode: "normal-agent",
         };
     }
 }

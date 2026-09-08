@@ -10,7 +10,7 @@ export default async function start(state) {
         };
     } catch (error) {
         console.error(
-            "[start Execution failed]",
+            "[START NODE] Execution failed.",
             error
         );
 

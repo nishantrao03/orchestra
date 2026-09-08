@@ -1,6 +1,60 @@
 import ingestDocumentsWorkflow from "../workflows/ingest-documents.js";
 
-async function main() {
+function evaluateIngestDocuments(
+    result,
+    threshold = 0.85
+) {
+    const failures = [];
+
+    if (!result.success) {
+        failures.push(
+            "Workflow returned success=false"
+        );
+    }
+
+    if (!result.summary) {
+        failures.push(
+            "summary missing"
+        );
+    }
+
+    if (result.summary) {
+        const {
+            totalDocuments,
+            ingestedDocuments,
+        } = result.summary;
+
+        const ingestionRate =
+            totalDocuments === 0
+                ? 0
+                : ingestedDocuments /
+                  totalDocuments;
+
+        if (
+            ingestionRate <
+            threshold
+        ) {
+            failures.push(
+                `Ingestion rate ${(
+                    ingestionRate * 100
+                ).toFixed(
+                    2
+                )}% below threshold ${(
+                    threshold * 100
+                ).toFixed(0)}%`
+            );
+        }
+    }
+
+    return {
+        passed:
+            failures.length === 0,
+
+        failures,
+    };
+}
+
+async function testIngestDocuments() {
     try {
         const result =
             await ingestDocumentsWorkflow({
@@ -46,19 +100,42 @@ async function main() {
     isTextContentPrivate: false
 });
 
-        console.log(
-            JSON.stringify(
-                result,
-                null,
-                4
-            )
-        );
+        const evaluation =
+            evaluateIngestDocuments(
+                result
+            );
+
+        return {
+            workflow:
+                "ingestDocuments",
+
+            ...evaluation,
+
+            result,
+        };
     } catch (error) {
-        console.error(
-            "[INGEST DOCUMENTS TEST] Failed",
-            error
-        );
+        return {
+            workflow:
+                "ingestDocuments",
+
+            passed: false,
+
+            failures: [
+                error.message,
+            ],
+        };
     }
 }
 
-main();
+// const testResult =
+//     await testIngestDocuments();
+
+// console.log(
+//     JSON.stringify(
+//         testResult,
+//         null,
+//         2
+//     )
+// );
+
+export default testIngestDocuments;

@@ -61,7 +61,7 @@ export default async function memberOrchestrator(state) {
         }
     } catch (error) {
         console.error(
-            "[member-orchestrator Execution failed]",
+            "[MEMBER ORCHESTRATOR NODE] Execution failed.",
             error
         );
 

@@ -23,9 +23,8 @@ const GraphState = Annotation.Root({
     prevNode: Annotation(),
     nextNode: Annotation(),
 
+    errorDuringExecution: Annotation(),
     finalResponse: Annotation(),
 });
 
 export default GraphState;
-
-// TBR = To be removed.

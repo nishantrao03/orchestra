@@ -82,7 +82,7 @@ export default async function managerOrchestrator(state) {
         }
     } catch (error) {
         console.error(
-            "[manager-orchestrator Execution failed]",
+            "[MANAGER ORCHESTRATOR NODE] Execution failed.",
             error
         );
 

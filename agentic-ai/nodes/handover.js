@@ -51,7 +51,7 @@ export default async function handover(state) {
         };
     } catch (error) {
         console.error(
-            "[handover Execution failed]",
+            "[HANDOVER] Execution failed. Ending graph.",
             error
         );
 

@@ -1190,4 +1190,3 @@ export default atomicTools;
 //   fs.writeFileSync('atomic-tools-documentation-kebab-case.js', JSON.stringify(modifiedTools, null, 2), 'utf-8');
 // }
 
-console.log(atomicTools);

@@ -75,3 +75,15 @@ const securityAgentTools = [
 ];
 
 export default securityAgentTools;
+
+function exportKebabCaseJson(tools) {
+  const modifiedTools = tools.map(tool => {
+    const clonedTool = JSON.parse(JSON.stringify(tool));
+    if (clonedTool.function && clonedTool.function.name) {
+      clonedTool.function.name = clonedTool.function.name.replace(/_/g, '-');
+    }
+    return clonedTool;
+  });
+
+  fs.writeFileSync('atomic-tools-documentation-kebab-case.js', JSON.stringify(modifiedTools, null, 2), 'utf-8');
+}
