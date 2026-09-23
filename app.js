@@ -8,7 +8,7 @@ import slackEventsApp from "./slack/slack-events.js";
 
 import { connectRedis } from "./redis/redis-client.js";
 
-await connectRedis();
+// await connectRedis();
 
 const SLACK_CHANNEL = process.env.SLACK_CHANNEL;
 const PORT = 3000;
@@ -44,7 +44,7 @@ app.listen(PORT, () => {
 (async () => {
   try {
 
-    await connectRedis();
+    // await connectRedis();
 
         console.log("PING:", await (await import("./redis/redis-client.js")).default.ping());
     // const channelHistory = await getChannelHistory({ channel: SLACK_CHANNEL });
