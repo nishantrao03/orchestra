@@ -5,6 +5,7 @@ import express from "express";
 // Import the configured Slack events application
 import slackEventsApp from "./slack/slack-events.js";
 //import redisClient from "./redis/redis-client.js";
+import prisma from "./services/db/prisma-client.js";
 
 import { connectRedis } from "./redis/redis-client.js";
 

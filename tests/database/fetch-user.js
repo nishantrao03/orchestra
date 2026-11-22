@@ -9,7 +9,9 @@ async function testFetchUser() {
     console.log("User fetched successfully:", user);
   } catch (error) {
     console.error("Error fetching user:", error);
-  } finally {
+    console.log(error.message);  
+  } 
+  finally {
     process.exit();
   }
 }

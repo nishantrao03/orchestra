@@ -4,7 +4,8 @@
  * @param {string} projectId - The unique identifier of the active project for the current session.
  * @returns {string} The formatted system prompt.
  */
-export default function toolsAgentPrompt(projectId) {
+export default function toolsAgentPrompt(projectId, responseFormatSchema, isRetry = false) {
+    if (isRetry) return `You are a Tools Agent recovering from a formatting error. You have already executed your actions. DO NOT use tools. Output only JSON matching the provided schema, based on conversation history:\n${responseFormatSchema}`;
     return `You are a Tools Agent responsible for executing subtasks using a combination of atomic tools and high-level workflows.
 
 PROJECT CONTEXT:

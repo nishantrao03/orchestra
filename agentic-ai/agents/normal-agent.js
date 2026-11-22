@@ -1,20 +1,17 @@
-import executeLlm from "../utils/llm-execution.js";
+import retryAgentExecution from "../utils/retry-agent-execution.js";
 import normalAgentPrompt from "../../prompts/agents/normal-agent-prompt.js";
 import normalAgentTools from "../../tools-implementation/documentation/normal-agent-documentation.js";
 
 /**
  * Executes the normal agent workflow to handle initial interactions, finalize project context, and determine handover tasks.
  *
- * @param {Object} params - The execution parameters.
- * @param {string} params.userMessage - The latest message provided by the user.
- * @param {Array<Object>} params.messages - The conversation history.
+ * @param {Object} params The execution parameters.
+ * @param {string} params.userMessage The latest message provided by the user.
+ * @param {Array<Object>} params.messages The conversation history.
  * @returns {Promise<{projectID: string|null, handoverTask: string|null, message: string, messages: Array<Object>}>} 
  */
 export default async function normalAgentExecution({ userMessage, messages = [] }) {
     try {
-        const systemPrompt = normalAgentPrompt();
-        const userPrompt = `${userMessage}`;
-
         const responseFormat = {
             type: "json_schema",
             json_schema: {
@@ -42,17 +39,20 @@ export default async function normalAgentExecution({ userMessage, messages = [] 
             }
         };
 
-        const result = await executeLlm(
-            systemPrompt,
+        const userPrompt = `${userMessage}`;
+
+        const originalSystemPrompt = normalAgentPrompt(JSON.stringify(responseFormat), false);
+        const retrySystemPrompt = normalAgentPrompt(JSON.stringify(responseFormat), true);
+
+        // Executes the LLM call through the centralized retry utility to handle formatting and transient errors.
+        const result = await retryAgentExecution({
+            originalSystemPrompt,
+            retrySystemPrompt,
             userPrompt,
-            normalAgentTools,
+            tools: normalAgentTools,
             responseFormat,
             messages
-        );
-
-        if (!result.success) {
-            throw new Error(result.error || "LLM execution failed inside the helper.");
-        }
+        });
 
         const parsedContent = JSON.parse(result.finalResponse);
 
@@ -80,8 +80,8 @@ export default async function normalAgentExecution({ userMessage, messages = [] 
 async function testNormalAgentExecution() {
     console.log("Running normalAgentExecution independent test...");
     
-    const mockUserMessage = "(U0AC0M1S90W) Hey, can you create a project called 'Mars Trip', create the channel 'spaceship-build-mars', and add abc@xyz.com to it?";
-    // const mockUserMessage = "(U0AC0M1S90W) Hey, I need your help regarding a project."
+    // const mockUserMessage = "(U0AC0M1S90W) Hey, can you create a project called 'Mars Trip', create the channel 'spaceship-build-mars', and add abc@xyz.com to it?";
+    const mockUserMessage = "(U0AC0M1S90W) Hey, I need your help regarding a project."
     // const mockMessages = [
     //     {
     //         role: 'user',

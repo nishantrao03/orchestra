@@ -1,14 +1,14 @@
-import executeLlm from "../utils/llm-execution.js";
+import retryAgentExecution from "../utils/retry-agent-execution.js";
 import responseAgentPrompt from "../../prompts/agents/response-agent-prompt.js";
 
 /**
  * Executes the response agent workflow to formulate a concise, user-facing summary of the execution trajectory.
  * Incorporates the project ID context into the summarization prompt.
  *
- * @param {Object} params - The execution parameters.
- * @param {string} params.userMessage - The original message provided by the user.
- * @param {Array<Object>} params.messages - The conversation history containing the execution trajectory.
- * @param {string} params.projectId - The unique identifier of the active project.
+ * @param {Object} params The execution parameters.
+ * @param {string} params.userMessage The original message provided by the user.
+ * @param {Array<Object>} params.messages The conversation history containing the execution trajectory.
+ * @param {string} params.projectId The unique identifier of the active project.
  * @returns {Promise<{response: string, messages: Array<Object>}>} 
  */
 export default async function responseAgentExecution({ userMessage, messages = [], projectId }) {
@@ -16,17 +16,13 @@ export default async function responseAgentExecution({ userMessage, messages = [
         const systemPrompt = responseAgentPrompt(projectId);
         const userPrompt = `Please review the execution trajectory for the original user request: "${userMessage}". Based on the actions taken and recorded in the conversation history, formulate the final user-facing response.`;
 
-        const result = await executeLlm(
-            systemPrompt,
+        // Executes the LLM call through the centralized retry utility to handle formatting and transient errors.
+        const result = await retryAgentExecution({
+            originalSystemPrompt: systemPrompt,
+            retrySystemPrompt: systemPrompt,
             userPrompt,
-            null,
-            null,
             messages
-        );
-
-        if (!result.success) {
-            throw new Error(result.error || "LLM execution failed inside the helper.");
-        }
+        });
 
         console.log("[RESPONSE AGENT] Formulated Response:", result.finalResponse);
 

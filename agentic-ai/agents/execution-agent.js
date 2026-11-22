@@ -1,4 +1,4 @@
-import executeLlm from "../utils/llm-execution.js";
+import retryAgentExecution from "../utils/retry-agent-execution.js";
 import executionAgentPrompt from "../../prompts/agents/execution-agent-prompt.js";
 import memberAgentTools from "../../tools-implementation/documentation/member-agent-documentation.js";
 
@@ -14,7 +14,6 @@ import memberAgentTools from "../../tools-implementation/documentation/member-ag
  */
 export default async function executionAgentExecution({ currentSubtaskText, messages = [], projectId }) {
     try {
-        const systemPrompt = executionAgentPrompt(projectId);
         const userPrompt = `Please execute the following subtask: "${currentSubtaskText}"`;
 
         const responseFormat = {
@@ -42,17 +41,18 @@ export default async function executionAgentExecution({ currentSubtaskText, mess
             }
         };
 
-        const result = await executeLlm(
-            systemPrompt,
+        const originalSystemPrompt = executionAgentPrompt(projectId, JSON.stringify(responseFormat), false);
+        const retrySystemPrompt = executionAgentPrompt(projectId, JSON.stringify(responseFormat), true);
+
+        // Executes the LLM call through the centralized retry utility to handle formatting and transient errors.
+        const result = await retryAgentExecution({
+            originalSystemPrompt,
+            retrySystemPrompt,
             userPrompt,
-            memberAgentTools,
+            tools: memberAgentTools,
             responseFormat,
             messages
-        );
-
-        if (!result.success) {
-            throw new Error(result.error || "LLM execution failed inside the helper.");
-        }
+        });
 
         const parsedContent = JSON.parse(result.finalResponse);
 

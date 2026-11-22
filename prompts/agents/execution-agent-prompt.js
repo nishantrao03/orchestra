@@ -4,7 +4,10 @@
  * @param {string} projectId - The unique identifier of the active project for the current session.
  * @returns {string} The formatted system prompt.
  */
-export default function executionAgentPrompt(projectId) {
+export default function executionAgentPrompt(projectId, responseFormatSchema, isRetry = false) {
+    if (isRetry) {
+        return `You are an Execution Agent recovering from a formatting error. You have already executed your actions. DO NOT use tools again. Analyze the conversation history and output only JSON matching the provided schema:\n${responseFormatSchema}`;
+    }
     return `You are an Execution Agent responsible for completing specific subtasks within a larger workflow.
 
 You will be provided with:
@@ -31,5 +34,8 @@ FINAL RESPONSE FORMAT:
 Once you have completed the subtask using the necessary tools, or if you encounter a fatal error that prevents completion, you MUST provide your final response strictly adhering to the requested JSON schema.
 - Set "success" to true if the subtask was successfully completed, false otherwise.
 - Set "continueExecution" to true if the orchestrator should move to the next subtask, false if the workflow should halt entirely.
-- Provide a detailed summary in the "message" field explaining what actions were taken or why the subtask failed.`;
+- Provide a detailed summary in the "message" field explaining what actions were taken or why the subtask failed.
+
+Once tool execution is complete, return your final response strictly in this JSON format:
+${responseFormatSchema}`;
 }

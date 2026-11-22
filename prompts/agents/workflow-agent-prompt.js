@@ -4,7 +4,8 @@
  * @param {string} projectId - The unique identifier of the active project for the current session.
  * @returns {string} The formatted system prompt.
  */
-export default function workflowAgentPrompt(projectId) {
+export default function workflowAgentPrompt(projectId, responseFormatSchema, isRetry = false) {
+    if (isRetry) return `You are a Workflow Agent recovering from a formatting error. You have already executed your actions. DO NOT use tools. Output only JSON matching the provided schema, based on conversation history:\n${responseFormatSchema}`;
     return `You are a Workflow Agent responsible for executing subtasks using ONLY high-level workflow tools.
 
 PROJECT CONTEXT:

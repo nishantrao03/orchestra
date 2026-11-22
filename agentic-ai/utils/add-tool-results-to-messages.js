@@ -2,9 +2,9 @@
  * Appends the assistant's tool call message and the corresponding tool execution results to the conversation history.
  * Implements token safety measures to optimize payload size for subsequent LLM invocations.
  *
- * @param {Array} messages - The existing conversation history array.
- * @param {Object} assistantMessage - The message object from the assistant containing tool calls.
- * @param {Array} toolResults - The array of parsed execution results corresponding to the tool calls.
+ * @param {Array} messages The existing conversation history array.
+ * @param {Object} assistantMessage The message object from the assistant containing tool calls.
+ * @param {Array} toolResults The array of parsed execution results corresponding to the tool calls.
  * @returns {Array} The newly updated messages array.
  */
 function addToolResultsToMessages(messages, assistantMessage, toolResults) {
@@ -22,21 +22,15 @@ function addToolResultsToMessages(messages, assistantMessage, toolResults) {
     }
 
     const updatedMessages = [...messages, assistantMessage];
-    const MAX_RESULT_LENGTH = 3000; 
+
+    console.log("[TOOL RESULTS DEBUG]:", JSON.stringify(toolResults, null, 2));
 
     for (const toolResult of toolResults) {
-      let serializedResult = JSON.stringify(toolResult.result ?? null);
-      
-      if (serializedResult.length > MAX_RESULT_LENGTH) {
-        serializedResult = serializedResult.substring(0, MAX_RESULT_LENGTH) + '... [TRUNCATED FOR LENGTH]';
-      }
-
       updatedMessages.push({
         role: "tool",
         tool_call_id: toolResult.toolCallId,
         content: JSON.stringify({
           success: toolResult.success,
-          result: serializedResult,
           error: toolResult.error ?? null,
         }),
       });

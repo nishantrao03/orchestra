@@ -1,4 +1,4 @@
-import executeLlm from "../utils/llm-execution.js";
+import retryAgentExecution from "../utils/retry-agent-execution.js";
 import plannerAgentPrompt from "../../prompts/agents/planner-agent-prompt.js";
 import getManagerAgentPlannerTools from "../../tools-implementation/tool-lists/manager-agent-tools.js";
 import getMemberAgentPlannerTools from "../../tools-implementation/tool-lists/member-agent-tools.js";
@@ -54,17 +54,15 @@ export default async function plannerAgentExecution({ userMessage, messages = []
             },
         };
 
-        const result = await executeLlm(
-            systemPrompt,
+        // Executes the LLM call through the centralized retry utility to handle formatting and transient errors.
+        const result = await retryAgentExecution({
+            originalSystemPrompt: systemPrompt,
+            retrySystemPrompt: systemPrompt,
             userPrompt,
-            null, 
+            tools: null,
             responseFormat,
             messages
-        );
-
-        if (!result.success) {
-            throw new Error(result.error || "LLM execution failed inside the helper.");
-        }
+        });
 
         const parsedContent = JSON.parse(result.finalResponse);
         const subtasksArray = parsedContent.subtasks;
