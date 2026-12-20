@@ -10,6 +10,23 @@
 ![Slack](https://img.shields.io/badge/Slack-4A154B?style=for-the-badge&logo=slack&logoColor=white)
 ![MIT License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
+## 📑 Table of Contents
+
+* [🎯 Overview](#-overview)
+* [🎯 Motivation](#-motivation)
+* [🏗️ High-Level Architecture](#️-high-level-architecture)
+* [🔄 Request Lifecycle](#-request-lifecycle)
+* [🏛️ Key Architectural Features](#️-key-architectural-features)
+* [⭐ LangGraph Execution Flow](#-langgraph-execution-flow)
+* [🔍 System Deep Dive](#-system-deep-dive)
+* [🔒 Security & Role-Based Access](#-security--role-based-access)
+* [⚡ Performance Optimizations](#-performance-optimizations)
+* [🛠️ Tech Stack](#️-tech-stack)
+* [🚀 Getting Started](#-getting-started)
+* [🔗 Orchestra Context Retrieval Service](#-orchestra-context-retrieval-service)
+* [🧪 Testing](#-testing)
+* [📄 License](#-license)
+
 ## 🎯 Overview
 
 Orchestra is a Slack-native agentic platform for project management, workflow automation, and knowledge retrieval. Users interact with the system through natural language while Orchestra plans and executes the required actions.
@@ -296,7 +313,15 @@ The source code for Orchestra's dedicated Python vector and knowledge-management
 
 ## 🧪 Testing
 
-The repository includes tests for individual tools and workflows to verify component behavior in isolation during development.
+<!-- Outlines the automated integration testing architecture and specific test suites used to validate end-to-end system operations -->
+Orchestra features an automated workflow integration testing framework that evaluates end-to-end operations across multiple system components, including Slack, PostgreSQL, Redis, and the Context Retrieval Service.
+
+Tests are structured into suites that execute sequential workflows and automatically clean up after themselves, maintaining a clean system state.
+
+* **Channel Membership Suite:** Validates member addition and removal workflows in a controlled sequence.
+* **Context Lifecycle Suite:** Tests document ingestion followed immediately by context deletion to verify the full retrieval lifecycle.
+* **Retrieval Validation Suite:** Evaluates public and private retrieval workflows together to ensure correct access controls and chunk presence.
+* **Centralized Test Runner:** Executes all integration suites automatically, aggregating pass/fail information into a single consolidated report.
 
 ## 📄 License
 
