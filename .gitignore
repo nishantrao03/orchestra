@@ -3,6 +3,7 @@ node_modules/
 .env
 
 generated/
+temporary_scripts/
 .prisma/
 
 .DS_Store

@@ -2,7 +2,9 @@ import dotenv from "dotenv";
 import pkg from '@slack/bolt';
 const { App, ExpressReceiver } = pkg;
 
-import handleAppMention from "./message-handler.js";
+import { ignoreSlackRetries } from "./middleware/ignore-slack-retries.js";
+import { serializeSlackEvent } from "./utils/serialize-slack-event.js";
+import { enqueueSlackEvent } from "../queue/producer.js";
 
 // Initialize environment variables to ensure access to secrets immediately upon import
 dotenv.config();
@@ -27,9 +29,12 @@ const boltApp = new App({
   receiver,
 });
 
+// Ignore automatic Slack retry deliveries before they reach event listeners
+boltApp.use(ignoreSlackRetries);
+
 boltApp.event("app_mention", async (args) => {
   const { event } = args;
-    
+
   console.log("Bot mention received:", {
     channel: event.channel,
     user: event.user,
@@ -37,7 +42,9 @@ boltApp.event("app_mention", async (args) => {
     threadTs: event.thread_ts,
     files: event.files,
   });
-  await handleAppMention(args);
+
+  const payload = serializeSlackEvent(args);
+  await enqueueSlackEvent(payload);
 });
 
 boltApp.event("message", async (args) => {
@@ -45,7 +52,8 @@ boltApp.event("message", async (args) => {
 
   if (
     event.channel_type === "im" &&
-    !event.bot_id
+    !event.bot_id &&
+    !event.subtype
   ) {
     console.log("DM received:", {
       channel: event.channel,
@@ -55,9 +63,11 @@ boltApp.event("message", async (args) => {
       files: event.files,
     });
 
-    await handleAppMention(args);
+    const payload = serializeSlackEvent(args);
+    await enqueueSlackEvent(payload);
   }
 });
+
 
 // Export the Express application instance from the receiver
 export default receiver.app;
