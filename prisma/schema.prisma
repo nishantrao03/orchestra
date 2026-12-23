@@ -83,6 +83,15 @@ model Document {
   @@index([uploaded_by])
 }
 
+model SlackInstallation {
+  team_id       String   @id
+  team_name     String?
+  bot_user_id   String?
+  installation  String
+  installed_at  DateTime @default(now())
+  updated_at    DateTime @updatedAt
+}
+
 enum Role {
   manager
   member

@@ -4,6 +4,7 @@ node_modules/
 
 generated/
 temporary_scripts/
+prisma-backup/
 .prisma/
 
 .DS_Store
