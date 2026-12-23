@@ -21,4 +21,4 @@ RUN npm prune --omit=dev
 EXPOSE 3000
 
 # Default process: API server
-CMD ["node", "app.js"]
+CMD ["npx", "concurrently", "--kill-others", "node app.js", "node queue/worker.js"]
