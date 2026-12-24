@@ -5,7 +5,6 @@ const { App, ExpressReceiver } = pkg;
 import { ignoreSlackRetries } from "./middleware/ignore-slack-retries.js";
 import { serializeSlackEvent } from "./utils/serialize-slack-event.js";
 import { enqueueSlackEvent } from "../queue/producer.js";
-import getOAuthConfig from "./oauth-config.js";
 
 // Initialize environment variables to ensure access to secrets immediately upon import
 dotenv.config();
@@ -13,11 +12,8 @@ dotenv.config();
 /**
  * Initialize Slack Express receiver for Events API
  */
-const oauthConfig = getOAuthConfig();
-
 const receiver = new ExpressReceiver({
   signingSecret: process.env.SLACK_SIGNING_SECRET,
-  ...oauthConfig,
 });
 
 receiver.app.use((req, res, next) => {
@@ -29,6 +25,7 @@ receiver.app.use((req, res, next) => {
  * Initialize Slack Bolt app using Express receiver
  */
 const boltApp = new App({
+  token: process.env.SLACK_BOT_TOKEN,
   receiver,
 });
 
