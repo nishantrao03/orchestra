@@ -1,8 +1,10 @@
+
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const CONTEXT_RETRIEVAL_SERVICE_URL  = process.env.CONTEXT_RETRIEVAL_SERVICE_URL;
+const CONTEXT_RETRIEVAL_SERVICE_URL = process.env.CONTEXT_RETRIEVAL_SERVICE_URL;
+const SLACK_TEAM_ID = process.env.SLACK_TEAM_ID;
 
 async function ingestDocuments(filesMetadata) {
   try {
@@ -12,6 +14,11 @@ async function ingestDocuments(filesMetadata) {
       );
     }
 
+    const payload = {
+      team_id: SLACK_TEAM_ID,
+      documents: filesMetadata,
+    };
+
     const response = await fetch(
       `${CONTEXT_RETRIEVAL_SERVICE_URL}/api/ingest`,
       {
@@ -19,7 +26,7 @@ async function ingestDocuments(filesMetadata) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(filesMetadata),
+        body: JSON.stringify(payload),
       }
     );
 
